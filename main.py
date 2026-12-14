@@ -6,6 +6,8 @@ from dotenv import load_dotenv
 from os import getenv
 import json
 import toga
+from toga.constants import COLUMN, LEFT, RIGHT, ROW
+from toga.style.pack import Pack
 
 ## init variables
 app = None
@@ -55,7 +57,11 @@ def button_handler(widget):
     print("hello")
 
 def build(app):
-    box = toga.Box()
+    box = toga.Box(style=Pack(direction=COLUMN, gap=10, margin=10))
+
+    up_box = toga.Box()
+    click_box = toga.Box()
+    down_box = toga.Box()
 
     up_action = toga.TextInput()
     click_action = toga.TextInput()
@@ -69,11 +75,13 @@ def build(app):
     button.style.margin = 50
     button.style.flex = 1
 
-    box.add(up_action)
-    box.add(click_action)
-    box.add(down_action)
-    box.add(button)
+    up_box.add(up_action)
+    click_box.add(click_action)
+    down_box.add(down_action)
 
+    for unit_box in [up_box, click_box, down_box]:
+        unit_box.style.update(direction=ROW, margin=10, gap=10)
+        box.add(unit_box)
 
     return box
 
