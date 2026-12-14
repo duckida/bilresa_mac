@@ -46,6 +46,10 @@ profile.json.gz
 /docs/reference/.preview-features.md
 /docs/reference/settings.md
 
+# secrets
+.env
+.env.local
+
 # macOS
 **/.DS_Store
 
