@@ -4,6 +4,7 @@
 import paho.mqtt.client as mqtt
 from dotenv import load_dotenv
 from os import getenv
+import json
 
 ## details from env
 load_dotenv()
@@ -21,7 +22,10 @@ def on_connect(mqttc, obj, flags, reason_code, properties):
 
 # this is called when a message comes from the device
 def on_message(mqttc, obj, msg):
-    print(msg.topic + " " + str(msg.qos) + " " + str(msg.payload))
+    data = json.loads(msg.payload)
+    print(data)
+
+
 
 # this is called when the topic is subscribed to
 def on_subscribe(mqttc, obj, mid, reason_code_list, properties):
