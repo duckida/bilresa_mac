@@ -2,38 +2,39 @@
 # -*- coding: utf-8 -*-
 
 import paho.mqtt.client as mqtt
-from dotenv import load_dotenv, dotenv_values
+from dotenv import load_dotenv
 from os import getenv
 
 ## details from env
-BASE_URL = getenv("BASE_URL")
-PORT = getenv("PORT")
-USERNAME = getenv("USERNAME")
-PASSWORD = getenv("PASSWORD")
-TOPIC = getenv("TOPIC")
+load_dotenv()
+
+MQTT_BASE_URL = getenv("MQTT_BASE_URL")
+MQTT_PORT = int(getenv("MQTT_PORT"))
+MQTT_USERNAME = getenv("MQTT_USERNAME")
+MQTT_PASSWORD = getenv("MQTT_PASSWORD")
+MQTT_TOPIC = getenv("MQTT_TOPIC")
 
 ## callback functions
+# this is called when connected
 def on_connect(mqttc, obj, flags, reason_code, properties):
     print("reason_code: " + str(reason_code))
 
+# this is called when a message comes from the device
 def on_message(mqttc, obj, msg):
     print(msg.topic + " " + str(msg.qos) + " " + str(msg.payload))
 
+# this is called when the topic is subscribed to
 def on_subscribe(mqttc, obj, mid, reason_code_list, properties):
     print("Subscribed: " + str(mid) + " " + str(reason_code_list))
 
-def on_log(mqttc, obj, level, string):
-    print(string)
-
 client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
-client.username_pw_set(username, password)
+client.username_pw_set(MQTT_USERNAME, MQTT_PASSWORD)
 
 client.on_message = on_message
 client.on_connect = on_connect
 client.on_subscribe = on_subscribe
-# Uncomment to enable debug messages
-client.on_log = on_log
-client.connect(BASE_URL, PORT, 60)
-client.subscribe(TOPIC)
+
+client.connect(MQTT_BASE_URL, MQTT_PORT, 60)
+client.subscribe(MQTT_TOPIC)
 
 client.loop_forever()
