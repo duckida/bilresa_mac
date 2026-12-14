@@ -8,6 +8,7 @@ import json
 import toga
 from toga.constants import COLUMN, LEFT, RIGHT, ROW
 from toga.style.pack import Pack
+from pynput.keyboard import Key, Controller
 
 ## init variables
 app = None
@@ -20,6 +21,14 @@ MQTT_PORT = int(getenv("MQTT_PORT"))
 MQTT_USERNAME = getenv("MQTT_USERNAME")
 MQTT_PASSWORD = getenv("MQTT_PASSWORD")
 MQTT_TOPIC = getenv("MQTT_TOPIC")
+
+## keyboard control function
+keyboard = Controller()
+
+def press_key(key):
+    keyboard.press(key)
+    keyboard.release(key)
+
 
 ## callback functions
 # this is called when connected
@@ -36,15 +45,19 @@ def on_message(mqttc, obj, msg):
 
     if data['action'] == "on" or data['action'] == "off": # button clicked
         print("button clicked")
+        press_key(Key.media_play_pause)
+
     elif data['action'] == "brightness_move_to_level": # dial turned
         if prev_dial_value == -1: # not yet initialized the starting value
             pass
 
         elif prev_dial_value < data['action_level']: # value went up
             print("dial went up")
+            press_key(Key.media_volume_up)
 
         elif prev_dial_value > data['action_level']: # value went down
             print("dial went down")
+            press_key(Key.media_volume_down)
 
         prev_dial_value = data['action_level']
 
@@ -100,7 +113,7 @@ def main():
 
     client.loop_start()
 
-    app = toga.App("First App", "org.beeware.toga.examples.tutorial", startup=build)
+    app = toga.App("BILRESA control", "com.duckida.bilresa", startup=build)
     app.main_loop()
 
 if __name__ == "__main__":
