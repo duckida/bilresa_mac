@@ -5,6 +5,10 @@ import paho.mqtt.client as mqtt
 from dotenv import load_dotenv
 from os import getenv
 import json
+import toga
+
+## init variables
+app = None
 
 ## details from env
 load_dotenv()
@@ -46,14 +50,50 @@ def on_message(mqttc, obj, msg):
 def on_subscribe(mqttc, obj, mid, reason_code_list, properties):
     print("Subscribed: " + str(mid) + " " + str(reason_code_list))
 
-client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
-client.username_pw_set(MQTT_USERNAME, MQTT_PASSWORD)
+## gui layout
+def button_handler(widget):
+    print("hello")
 
-client.on_message = on_message
-client.on_connect = on_connect
-client.on_subscribe = on_subscribe
+def build(app):
+    box = toga.Box()
 
-client.connect(MQTT_BASE_URL, MQTT_PORT, 60)
-client.subscribe(MQTT_TOPIC)
+    up_action = toga.TextInput()
+    click_action = toga.TextInput()
+    down_action = toga.TextInput()
 
-client.loop_forever()
+    for item in [up_action, click_action, down_action]:
+        item.style.margin = 50
+        item.style.flex = 1
+
+    button = toga.Button("Hello world", on_press=button_handler)
+    button.style.margin = 50
+    button.style.flex = 1
+
+    box.add(up_action)
+    box.add(click_action)
+    box.add(down_action)
+    box.add(button)
+
+
+    return box
+
+def main():
+    global app
+    ## start mqtt functions
+    client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
+    client.username_pw_set(MQTT_USERNAME, MQTT_PASSWORD)
+
+    client.on_message = on_message
+    client.on_connect = on_connect
+    client.on_subscribe = on_subscribe
+
+    client.connect(MQTT_BASE_URL, MQTT_PORT, 60)
+    client.subscribe(MQTT_TOPIC)
+
+    client.loop_start()
+
+    app = toga.App("First App", "org.beeware.toga.examples.tutorial", startup=build)
+    app.main_loop()
+
+if __name__ == "__main__":
+    main()
