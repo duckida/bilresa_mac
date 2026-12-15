@@ -73,38 +73,63 @@ def on_subscribe(mqttc, obj, mid, reason_code_list, properties):
 
 ## gui layout
 class ConfigApp(toga.App):
+    def setup_buttons(self):
+        grid = toga.Box(
+            style=Pack(direction=ROW, gap=10, margin=10)
+        )
+
+        label = toga.Label("Set as", text_align=LEFT)
+        self.btn1 = toga.Button("left turn", on_press=self.set_action)
+        self.btn2 = toga.Button("right turn", on_press=self.set_action)
+        self.btn3 = toga.Button("click", on_press=self.set_action)
+        self.btn4 = toga.Button("double click", on_press=self.set_action)
+
+        grid.add(label, self.btn1, self.btn2, self.btn3, self.btn4)
+
+        return grid
+
     def startup(self):
+        self.keys_pressed = []
+
         box = toga.Box(style=Pack(direction=COLUMN, gap=10, margin=10))
+
+        keys_box = toga.Box(style=Pack(direction=ROW, gap=10, margin=10))
 
         self.label_text = "Type a key shortcut"
         self.label = toga.Label(self.label_text, text_align=LEFT)
-        box.add(self.label)
 
-        button = toga.Button("Hello world", on_press=self.set_value)
-        box.add(button)
+        clear_button = toga.Button("clear", on_press=self.clear_pressed)
+        keys_box.add(self.label, clear_button)
+
+        button_box = self.setup_buttons()
+
+        box.add(keys_box, button_box)
 
         self.main_window = toga.MainWindow(title=self.formal_name)
         self.main_window.content = box
         self.main_window.show()
 
-    def update_label(self, new_text):
-            if self.loop is not None:
-                self.loop.call_soon_threadsafe(setattr, self.label, "text", new_text)
-            else:
-                self.label.text = new_text
+    def update_label(self):
+        if self.loop is not None:
+            self.loop.call_soon_threadsafe(setattr, self.label, "text", f"Keys: {str(self.keys_pressed)}")
+        else:
+            self.label.text = f"Keys: {str(self.keys_pressed)}"
 
-    def set_value(self, widget):
-        pass
+    def set_action(self, widget):
+        print(widget.text)
+
+    def clear_pressed(self, widget):
+        self.keys_pressed = []
+        self.update_label()
 
 # keyboard and APP
 app = ConfigApp("BILRESA control", "com.duckida.bilresa")
 
-keys_pressed = []
 
 def on_press(key):
-    if not key in keys_pressed: keys_pressed.append(key) # make sure it's not already there
-    print(keys_pressed)
-    app.update_label(str(keys_pressed))
+    if not key in app.keys_pressed: app.keys_pressed.append(key) # make sure it's not already there
+    app.update_label()
+    print(app.keys_pressed)
 
 def on_release(key):
     pass
