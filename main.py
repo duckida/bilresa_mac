@@ -6,9 +6,10 @@ from dotenv import load_dotenv
 from os import getenv
 import json
 import toga
+from toga import keys
 from toga.constants import COLUMN, LEFT, RIGHT, ROW
 from toga.style.pack import Pack
-from pynput.keyboard import Key, Controller
+from pynput.keyboard import Key, Controller, Listener
 
 ## init variables
 app = None
@@ -24,6 +25,7 @@ MQTT_TOPIC = getenv("MQTT_TOPIC")
 
 ## keyboard control function
 keyboard = Controller()
+listener = Listener()
 
 def press_key(key):
     keyboard.press(key)
@@ -47,6 +49,10 @@ def on_message(mqttc, obj, msg):
         print("button clicked")
         press_key(Key.media_play_pause)
 
+    if data['action'] == "on_double" or data['action'] == "off_double": # button clicked
+        print("button double clicked")
+        press_key(Key.media_next)
+
     elif data['action'] == "brightness_move_to_level": # dial turned
         if prev_dial_value == -1: # not yet initialized the starting value
             pass
@@ -66,40 +72,47 @@ def on_subscribe(mqttc, obj, mid, reason_code_list, properties):
     print("Subscribed: " + str(mid) + " " + str(reason_code_list))
 
 ## gui layout
-def button_handler(widget):
-    print("hello")
+class ConfigApp(toga.App):
+    def startup(self):
+        box = toga.Box(style=Pack(direction=COLUMN, gap=10, margin=10))
 
-def build(app):
-    box = toga.Box(style=Pack(direction=COLUMN, gap=10, margin=10))
+        self.label_text = "Type a key shortcut"
+        self.label = toga.Label(self.label_text, text_align=LEFT)
+        box.add(self.label)
 
-    up_box = toga.Box()
-    click_box = toga.Box()
-    down_box = toga.Box()
+        button = toga.Button("Hello world", on_press=self.set_value)
+        box.add(button)
 
-    up_action = toga.TextInput()
-    click_action = toga.TextInput()
-    down_action = toga.TextInput()
+        self.main_window = toga.MainWindow(title=self.formal_name)
+        self.main_window.content = box
+        self.main_window.show()
 
-    for item in [up_action, click_action, down_action]:
-        item.style.margin = 50
-        item.style.flex = 1
+    def update_label(self, new_text):
+            if self.loop is not None:
+                self.loop.call_soon_threadsafe(setattr, self.label, "text", new_text)
+            else:
+                self.label.text = new_text
 
-    button = toga.Button("Hello world", on_press=button_handler)
-    button.style.margin = 50
-    button.style.flex = 1
+    def set_value(self, widget):
+        pass
 
-    up_box.add(up_action)
-    click_box.add(click_action)
-    down_box.add(down_action)
+# keyboard and APP
+app = ConfigApp("BILRESA control", "com.duckida.bilresa")
 
-    for unit_box in [up_box, click_box, down_box]:
-        unit_box.style.update(direction=ROW, margin=10, gap=10)
-        box.add(unit_box)
+keys_pressed = []
 
-    return box
+def on_press(key):
+    if not key in keys_pressed: keys_pressed.append(key) # make sure it's not already there
+    print(keys_pressed)
+    app.update_label(str(keys_pressed))
+
+def on_release(key):
+    pass
+#    keys_pressed.remove(key)
+#    app.update_label(str(keys_pressed))
 
 def main():
-    global app
+    global app, listener
     ## start mqtt functions
     client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
     client.username_pw_set(MQTT_USERNAME, MQTT_PASSWORD)
@@ -113,7 +126,9 @@ def main():
 
     client.loop_start()
 
-    app = toga.App("BILRESA control", "com.duckida.bilresa", startup=build)
+    listener = Listener(on_press=on_press, on_release=on_release)
+    listener.start()
+
     app.main_loop()
 
 if __name__ == "__main__":
