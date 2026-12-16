@@ -30,9 +30,11 @@ MQTT_TOPIC = getenv("MQTT_TOPIC")
 keyboard = Controller()
 listener = Listener()
 
-def press_key(key):
-    keyboard.press(key)
-    keyboard.release(key)
+def press_keys(keys):
+    for key in keys:
+        keyboard.press(key)
+    for key in keys:
+        keyboard.release(key)
 
 
 ## callback functions
@@ -53,13 +55,11 @@ def on_message(mqttc, obj, msg):
 
     if data['action'] == "on" or data['action'] == "off": # button clicked
         print("button clicked")
-        for key in settings["click"]:
-            press_key(key)
+        press_keys(settings["click"])
 
     if data['action'] == "on_double" or data['action'] == "off_double": # button clicked
         print("button double clicked")
-        for key in settings["doubleclick"]:
-            press_key(key)
+        press_keys(settings["doubleclick"])
 
     elif data['action'] == "brightness_move_to_level": # dial turned
         if prev_dial_value == -1: # not yet initialized the starting value
@@ -67,14 +67,12 @@ def on_message(mqttc, obj, msg):
 
         elif prev_dial_value < data['action_level']: # value went up
             print("dial went up")
-            for key in settings["right"]:
-                press_key(key)
+            press_keys(settings["right"])
 
 
         elif prev_dial_value > data['action_level']: # value went down
             print("dial went down")
-            for key in settings["left"]:
-                press_key(key)
+            press_keys(settings["left"])
 
         prev_dial_value = data['action_level']
 
