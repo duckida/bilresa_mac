@@ -9,7 +9,7 @@ import toga
 from toga import keys
 from toga.constants import COLUMN, LEFT, RIGHT, ROW
 from toga.style.pack import Pack
-from pynput.keyboard import Key, Controller, Listener
+from pynput.keyboard import Key, Controller, Listener, KeyCode
 
 ## init variables
 app = None
@@ -36,6 +36,14 @@ def press_keys(keys):
     for key in keys:
         keyboard.release(key)
 
+# these functions turn key>string and vice-versa, written by AI
+def enc(k):
+    p = k.value if isinstance(k, Key) else k     # unwrap enum
+    return {"vk": p.vk, "name": k.name} if isinstance(k, Key) else {"vk": p.vk}
+
+def dec(d):
+    return Key[d["name"]] if "name" in d else KeyCode.from_vk(d["vk"])
+
 
 ## callback functions
 # this is called when connected
@@ -48,10 +56,14 @@ def on_message(mqttc, obj, msg):
     global prev_dial_value
 
     data = json.loads(msg.payload)
+
     print(data)
 
     with open("config.json", "r") as f:
-        settings = json.load(f) # load the settings file
+        raw_settings = json.load(f) # load the settings file
+        settings = {}
+        for position, key in raw_settings.items():
+            settings[position]=  [dec(d) for d in key]
 
     if data['action'] == "on" or data['action'] == "off": # button clicked
         print("button clicked")
@@ -146,21 +158,20 @@ class ConfigApp(toga.App):
             settings = json.load(f) # load the settings file
 
         if widget.text == "left turn":
-            settings["left"] = self.keys_pressed
+            settings["left"] = [enc(k) for k in self.keys_pressed]
         elif widget.text == "right turn":
-            settings["right"] = self.keys_pressed
+            settings["right"] = [enc(k) for k in self.keys_pressed]
         elif widget.text == "click":
-            settings["click"] = self.keys_pressed
+            settings["click"] = [enc(k) for k in self.keys_pressed]
         elif widget.text == "double click":
-            settings["doubleclick"] = self.keys_pressed
+            settings["doubleclick"] = [enc(k) for k in self.keys_pressed]
 
-        json_str = json.dumps(settings, indent=4)
+        json_str = json.dumps(settings)
         with open("config.json", "w") as file:
             file.write(json_str)
 
         self.keys_pressed = []
         self.update_label()
-
 
     def clear_pressed(self, widget):
         self.keys_pressed = []
