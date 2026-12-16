@@ -1,0 +1,1 @@
+{"right": [{"vk": 0, "name": "media_volume_up"}], "left": [{"vk": 1, "name": "media_volume_down"}], "click": [{"vk": 16, "name": "media_play_pause"}], "doubleclick": [{"vk": 55, "name": "cmd"}, {"vk": 9}]}
