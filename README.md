@@ -3,7 +3,8 @@ A Python app to control your Mac (or other computer) through an IKEA BILRESA scr
 
 [▶️ video demo](https://drive.google.com/file/d/1xPbkFSowf4MyHYagfvgn8vnWM4QSFKjV/view?usp=sharing)
 
-<img width="200" height="200" alt="image" src="https://github.com/user-attachments/assets/90e27d87-28fd-4cc1-b40d-dee176ec3f62" />
+<img width="200" height="200" alt="image" src="https://github.com/user-attachments/assets/90e27d87-28fd-4cc1-b40d-dee176ec3f62" /><img width="298" height="200" alt="image" src="https://github.com/user-attachments/assets/32b877cb-2069-4650-b29b-79aaf31e027b" />
+
 
 ## how it works?
 The Mac acts as an MQTT client which connects to Zigbee2MQTT (running on a Raspberry Pi / Home Assistant server with a Zigbee dongle) and polls for events from the remote. When it receives an event, it looks up the corresponding keys to press, and triggers them. This allows things such as the volume, scrolling, or clipboard to be controlled. 
