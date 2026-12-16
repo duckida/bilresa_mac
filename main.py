@@ -110,13 +110,48 @@ class ConfigApp(toga.App):
         self.main_window.show()
 
     def update_label(self):
+        # make a list of the friendly names
+        keys_display_list = []
+        keys_display_text = ""
+        for key in self.keys_pressed:
+            if hasattr(key, "name"):
+                keys_display_list.append(key.name)
+            elif hasattr(key, "char"):
+                keys_display_list.append(key.char)
+
+        # order them so modifiers are first:
+        keys_display_list.sort(key=len, reverse=True)
+
+        # make them into a nice text
+        for key in keys_display_list:
+            if len(keys_display_text) > 0: keys_display_text += "+"
+            keys_display_text += key
+
         if self.loop is not None:
-            self.loop.call_soon_threadsafe(setattr, self.label, "text", f"Keys: {str(self.keys_pressed)}")
+            self.loop.call_soon_threadsafe(setattr, self.label, "text", f"Keys: {str(keys_display_text)}")
         else:
-            self.label.text = f"Keys: {str(self.keys_pressed)}"
+            self.label.text = f"Keys: {str(keys_display_text)}"
 
     def set_action(self, widget):
-        print(widget.text)
+        with open("config.json", "r") as f:
+            settings = json.load(f) # load the settings file
+
+        if widget.text == "left turn":
+            settings["left"] = self.keys_pressed
+        elif widget.text == "right turn":
+            settings["right"] = self.keys_pressed
+        elif widget.text == "click":
+            settings["click"] = self.keys_pressed
+        elif widget.text == "double click":
+            settings["doubleclick"] = self.keys_pressed
+
+        json_str = json.dumps(settings, indent=4)
+        with open("config.json", "w") as file:
+            file.write(json_str)
+
+        self.keys_pressed = []
+        self.update_label()
+
 
     def clear_pressed(self, widget):
         self.keys_pressed = []
