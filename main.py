@@ -109,7 +109,11 @@ class ConfigApp(toga.App):
 
         return grid
 
+    def gain_focus(self, window): self.active = True
+    def lose_focus(self, window): self.active = False
+
     def startup(self):
+        self.active = True
         self.keys_pressed = []
 
         box = toga.Box(style=Pack(direction=COLUMN, gap=10, margin=10))
@@ -126,7 +130,7 @@ class ConfigApp(toga.App):
 
         box.add(keys_box, button_box)
 
-        self.main_window = toga.MainWindow(title=self.formal_name)
+        self.main_window = toga.MainWindow(title=self.formal_name, on_gain_focus=self.gain_focus, on_lose_focus=self.lose_focus)
         self.main_window.content = box
         self.main_window.show()
 
@@ -182,14 +186,10 @@ app = ConfigApp("BILRESA control", "com.duckida.bilresa")
 
 # key input handlers
 def on_press(key):
+    if not app.active: return # make sure the app is active
     if not key in app.keys_pressed: app.keys_pressed.append(key) # make sure it's not already there
     app.update_label()
     print(app.keys_pressed)
-
-def on_release(key):
-    pass
-#    keys_pressed.remove(key)
-#    app.update_label(str(keys_pressed))
 
 def main():
     global app, listener
@@ -206,7 +206,7 @@ def main():
 
     client.loop_start()
 
-    listener = Listener(on_press=on_press, on_release=on_release)
+    listener = Listener(on_press=on_press)
     listener.start()
 
     app.main_loop()
