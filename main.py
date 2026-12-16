@@ -13,6 +13,9 @@ from pynput.keyboard import Key, Controller, Listener
 
 ## init variables
 app = None
+# create config file if it doesn't exist
+with open("config.json", "a") as file:
+    pass
 
 ## details from env
 load_dotenv()
@@ -45,13 +48,18 @@ def on_message(mqttc, obj, msg):
     data = json.loads(msg.payload)
     print(data)
 
+    with open("config.json", "r") as f:
+        settings = json.load(f) # load the settings file
+
     if data['action'] == "on" or data['action'] == "off": # button clicked
         print("button clicked")
-        press_key(Key.media_play_pause)
+        for key in settings["click"]:
+            press_key(key)
 
     if data['action'] == "on_double" or data['action'] == "off_double": # button clicked
         print("button double clicked")
-        press_key(Key.media_next)
+        for key in settings["doubleclick"]:
+            press_key(key)
 
     elif data['action'] == "brightness_move_to_level": # dial turned
         if prev_dial_value == -1: # not yet initialized the starting value
@@ -59,11 +67,14 @@ def on_message(mqttc, obj, msg):
 
         elif prev_dial_value < data['action_level']: # value went up
             print("dial went up")
-            press_key(Key.media_volume_up)
+            for key in settings["right"]:
+                press_key(key)
+
 
         elif prev_dial_value > data['action_level']: # value went down
             print("dial went down")
-            press_key(Key.media_volume_down)
+            for key in settings["left"]:
+                press_key(key)
 
         prev_dial_value = data['action_level']
 
@@ -160,7 +171,7 @@ class ConfigApp(toga.App):
 # keyboard and APP
 app = ConfigApp("BILRESA control", "com.duckida.bilresa")
 
-
+# key input handlers
 def on_press(key):
     if not key in app.keys_pressed: app.keys_pressed.append(key) # make sure it's not already there
     app.update_label()
